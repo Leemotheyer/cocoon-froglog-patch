@@ -211,6 +211,7 @@ public final class FroglogSync {
                     FroglogStore.markPosted(context, item.sync, item.minutes, remote);
                     FroglogStore.removePending(context, item.sync);
                     retryAfter = 0;
+                    FroglogSmartFolder.invalidate(context);
                     Log.i(TAG, "Updated Froglog session " + item.title + " to " + item.minutes + "m");
                     submitted(context, item, "Froglog session updated");
                 } catch (IOException e) {
@@ -236,12 +237,15 @@ public final class FroglogSync {
                 if (!ready(context, item)) {
                     continue;
                 }
-                game = FroglogMatch.best(library.games, item.title, item.platform);
-                if (game == null) {
-                    ask(context, item);
-                    continue;
+                // Never write a link from a guessed title match. Offer a confident suggestion
+                // and let the player confirm it in the mapping screen.
+                FroglogGame suggestion = FroglogMatch.best(library.games, item.title, item.platform);
+                if (suggestion != null) {
+                    FroglogStore.pendingSuggestion(context, item.sync, suggestion.id, suggestion.live,
+                            suggestion.title);
                 }
-                FroglogStore.link(context, item.title, item.platform, game.id, game.live);
+                ask(context, item, suggestion);
+                continue;
             }
             if (!ready(context, item)) {
                 continue;
@@ -256,6 +260,7 @@ public final class FroglogSync {
                 FroglogStore.markPosted(context, item.sync, item.minutes, logged.remote());
                 FroglogStore.removePending(context, item.sync);
                 retryAfter = 0;
+                FroglogSmartFolder.invalidate(context);
                 Log.i(TAG, "Logged Froglog session " + item.title + " · " + item.minutes + "m on " + item.date);
                 submitted(context, item, "Session auto-submitted to Froglog");
             } catch (IOException e) {
@@ -351,7 +356,7 @@ public final class FroglogSync {
     }
 
     /** One notification per unmatched session. The pod's New games list is the rest of the flow. */
-    private static void ask(Context context, FroglogQueue.Item item) {
+    private static void ask(Context context, FroglogQueue.Item item, FroglogGame suggestion) {
         if (FroglogStore.asked(context, item.sync)) {
             return;
         }
@@ -366,7 +371,11 @@ public final class FroglogSync {
         open.setData(android.net.Uri.parse("froglog://session/" + item.sync));
         PendingIntent pending = PendingIntent.getActivity(context, item.sync.hashCode(), open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        notify(context, item.sync, "Map this session to Froglog", item.title + " · " + duration(item.minutes), pending);
+        String title = suggestion == null ? "Map this session to Froglog" : "Confirm Froglog match";
+        String text = suggestion == null
+                ? item.title + " · " + duration(item.minutes)
+                : "Suggested: " + suggestion.title + " · " + item.title + " · " + duration(item.minutes);
+        notify(context, item.sync, title, text, pending);
     }
 
     /** LilyPad confirms a regular auto-submit the same way. Tapping opens the Froglog pod. */

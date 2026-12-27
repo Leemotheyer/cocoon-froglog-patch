@@ -30,6 +30,20 @@ public final class FroglogMatchTest {
                 "Legend of Zelda, The - A Link to the Past (USA)", "snes").id));
         expect(Long.valueOf(13), Long.valueOf(FroglogMatch.best(roms, "Super Mario World [!]", "snes").id));
         expect("the legend of zelda|switch", FroglogMatch.linkKey("The Legend of Zelda", "Switch"));
+        // Sequels must never collapse into the first game just because the names share a prefix.
+        FroglogGame drakengard = game(20, "Drakengard", "PlayStation 2");
+        FroglogGame drakengard3 = game(21, "Drakengard 3", "PlayStation 3");
+        expect(null, FroglogMatch.best(Arrays.asList(drakengard), "Drakengard 3", "PlayStation 3"));
+        expect(Long.valueOf(21), Long.valueOf(FroglogMatch.best(Arrays.asList(drakengard, drakengard3),
+                "Drakengard 3", "PlayStation 3").id));
+        expect(null, FroglogMatch.best(Arrays.asList(game(22, "Drakengard 2", "PlayStation 2")),
+                "Drakengard 3", "PlayStation 2"));
+        expect(null, FroglogMatch.best(Arrays.asList(game(23, "Portal", "PC")), "Portal 2", "PC"));
+        expect(null, FroglogMatch.best(Arrays.asList(game(24, "Call of Duty", "PC")),
+                "Call of Duty: Modern Warfare", "PC"));
+        expect("the legend of zelda", FroglogMatch.normalizeTitle("Legend of Zelda, The"));
+        expect(Long.valueOf(4), Long.valueOf(FroglogMatch.best(Arrays.asList(zelda),
+                "Legend of Zelda, The", "Switch").id));
         System.out.println("FroglogMatchTest ok");
     }
 

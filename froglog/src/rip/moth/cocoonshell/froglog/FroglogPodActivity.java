@@ -39,6 +39,8 @@ public class FroglogPodActivity extends FroglogActivity {
     private LinearLayout follows;
     private LinearLayout pending;
     private View pendingCard;
+    private LinearLayout upNext;
+    private View upNextCard;
     private LinearLayout games;
     private LinearLayout chips;
     private TextView status;
@@ -77,6 +79,9 @@ public class FroglogPodActivity extends FroglogActivity {
         pending = column(0, 0);
         pendingCard = card(pending);
         root.addView(pendingCard);
+        upNext = column(0, 0);
+        upNextCard = card(upNext);
+        root.addView(upNextCard);
         root.addView(gap(16));
         root.addView(section("Library"));
         chips = new LinearLayout(this);
@@ -219,6 +224,16 @@ public class FroglogPodActivity extends FroglogActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         mappingsParams.topMargin = dp(8);
         mappings.setLayoutParams(mappingsParams);
+        Button smart = FroglogTheme.secondary(this, "Smart folders", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(FroglogPodActivity.this, FroglogSmartFoldersActivity.class));
+            }
+        });
+        LinearLayout.LayoutParams smartParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        smartParams.topMargin = dp(8);
+        smart.setLayoutParams(smartParams);
         Button picnic = FroglogTheme.secondary(this, "Picnic screenshots", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -235,6 +250,7 @@ public class FroglogPodActivity extends FroglogActivity {
         out.setLayoutParams(outParams);
         actions.addView(add);
         actions.addView(mappings);
+        actions.addView(smart);
         actions.addView(picnic);
         actions.addView(out);
         account.addView(actions);
@@ -315,12 +331,19 @@ public class FroglogPodActivity extends FroglogActivity {
         games.removeAllViews();
         showFollows();
         if (!FroglogStore.signedIn(this)) {
+            if (upNextCard != null) {
+                upNextCard.setVisibility(View.GONE);
+            }
             stats.addView(section("This month"));
             TextView signedOut = text("Sign in to see hours and your library.", 14, false);
             signedOut.setTextColor(FroglogTheme.MUTED);
             stats.addView(signedOut);
             return;
         }
+        if (upNextCard != null) {
+            upNextCard.setVisibility(View.VISIBLE);
+        }
+        FroglogSmartFolder.refreshSoon(this);
         stats.addView(section("This month"));
         TextView waiting = text("Loading Froglog…", 14, false);
         waiting.setTextColor(FroglogTheme.MUTED);
@@ -332,6 +355,18 @@ public class FroglogPodActivity extends FroglogActivity {
             public void run() {
                 final FroglogClient.Stats loadedStats = FroglogClient.stats(token, true);
                 final FroglogClient.Recent loadedGames = FroglogClient.library(token, mode, 24);
+                FroglogClient.WishlistResult loadedWishlist = FroglogClient.wishlist(token);
+                if (loadedWishlist.error == null) {
+                    FroglogStore.rememberWishlist(FroglogPodActivity.this, loadedWishlist.raw);
+                } else {
+                    java.util.List<FroglogWishlist.Item> cached =
+                            FroglogWishlist.parse(FroglogStore.cachedWishlist(FroglogPodActivity.this));
+                    if (!cached.isEmpty()) {
+                        loadedWishlist = new FroglogClient.WishlistResult(cached,
+                                FroglogStore.cachedWishlist(FroglogPodActivity.this), null, true);
+                    }
+                }
+                final FroglogClient.WishlistResult wishlistResult = loadedWishlist;
                 FroglogSocial.loadIntoCache(token, FroglogStore.username(FroglogPodActivity.this));
                 runOnUiThread(new Runnable() {
                     @Override
@@ -341,6 +376,7 @@ public class FroglogPodActivity extends FroglogActivity {
                         }
                         showStats(loadedStats);
                         showFollows();
+                        showUpNext(wishlistResult);
                         showGames(loadedGames);
                     }
                 });
@@ -501,6 +537,11 @@ public class FroglogPodActivity extends FroglogActivity {
         TextView line = text(meta, 13, false);
         line.setTextColor(FroglogTheme.MUTED);
         row.addView(line);
+        if (item.suggestedId > 0 && item.suggestedTitle != null && !item.suggestedTitle.isEmpty()) {
+            TextView hint = text("Suggested: " + item.suggestedTitle + " · tap to confirm", 13, true);
+            hint.setTextColor(FroglogTheme.ACCENT);
+            row.addView(hint);
+        }
         if (item.error != null && !item.error.isEmpty()) {
             TextView error = text(item.error, 13, false);
             error.setTextColor(0xFFE7B3A2);
@@ -561,6 +602,103 @@ public class FroglogPodActivity extends FroglogActivity {
             }
         });
         return row;
+    }
+
+    private void showUpNext(FroglogClient.WishlistResult loaded) {
+        if (upNext == null) {
+            return;
+        }
+        upNext.removeAllViews();
+        upNext.addView(section("Up Next"));
+        if (loaded != null && loaded.error != null) {
+            TextView error = text(loaded.error, 14, false);
+            error.setTextColor(FroglogTheme.MUTED);
+            upNext.addView(error);
+            return;
+        }
+        List<FroglogWishlist.Item> items = loaded == null ? null : loaded.items;
+        if (items == null || items.isEmpty()) {
+            TextView empty = text("Nothing in Up Next.", 14, false);
+            empty.setTextColor(FroglogTheme.MUTED);
+            upNext.addView(empty);
+        } else {
+            int shown = Math.min(3, items.size());
+            for (int i = 0; i < shown; i++) {
+                final FroglogWishlist.Item item = items.get(i);
+                upNext.addView(FroglogCards.gameRow(this, item.title, item.meta, item.coverUrl,
+                        new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                confirmUpNext(item);
+                            }
+                        }));
+            }
+            if (items.size() > shown) {
+                TextView more = text("+" + (items.size() - shown) + " more in Up Next", 13, true);
+                more.setTextColor(FroglogTheme.ACCENT);
+                more.setPadding(0, dp(8), 0, 0);
+                FroglogTheme.row(more, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openUpNext();
+                    }
+                });
+                upNext.addView(more);
+            }
+        }
+        TextView all = text("Open Up Next", 13, true);
+        all.setTextColor(FroglogTheme.ACCENT);
+        all.setPadding(0, dp(10), 0, 0);
+        FroglogTheme.row(all, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openUpNext();
+            }
+        });
+        upNext.addView(all);
+    }
+
+    private void openUpNext() {
+        startActivity(new Intent(FroglogPodActivity.this, FroglogUpNextActivity.class));
+    }
+
+    private void confirmUpNext(final FroglogWishlist.Item item) {
+        FroglogCards.Detail detail = FroglogCards.Detail.of(item.asGame());
+        detail.note = "Move " + item.title + " into Games? It leaves Up Next and later sessions log to it.";
+        FroglogCards.confirm(this, detail, "Move to Games", new Runnable() {
+            @Override
+            public void run() {
+                moveUpNext(item);
+            }
+        });
+    }
+
+    private void moveUpNext(final FroglogWishlist.Item item) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final FroglogClient.MovedGame moved = FroglogClient.moveWishlistToGames(
+                        FroglogStore.token(FroglogPodActivity.this), item.id);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) {
+                            return;
+                        }
+                        if (moved.error != null) {
+                            android.widget.Toast.makeText(FroglogPodActivity.this, moved.error,
+                                    android.widget.Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        android.widget.Toast.makeText(FroglogPodActivity.this, item.title + " is in Games",
+                                android.widget.Toast.LENGTH_SHORT).show();
+                        FroglogSmartFolder.invalidate(FroglogPodActivity.this);
+                        refreshWidgets();
+                        load();
+                    }
+                });
+            }
+        }, "froglog-pod-up-next").start();
     }
 
     private void showGames(FroglogClient.Recent recent) {

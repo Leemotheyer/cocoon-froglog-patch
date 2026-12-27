@@ -81,6 +81,10 @@ javac --release 11 -encoding UTF-8 -cp "$JSON_JAR" -d "$WORK/froglog-test" \
   "$ROOT/froglog/src/rip/moth/cocoonshell/froglog/FroglogLinks.java" \
   "$ROOT/froglog/src/rip/moth/cocoonshell/froglog/FroglogGameInfo.java" \
   "$ROOT/froglog/src/rip/moth/cocoonshell/froglog/FroglogStatsSummary.java" \
+  "$ROOT/froglog/src/rip/moth/cocoonshell/froglog/FroglogWishlist.java" \
+  "$ROOT/froglog/src/rip/moth/cocoonshell/froglog/FroglogLists.java" \
+  "$ROOT/froglog/src/rip/moth/cocoonshell/froglog/FroglogSmartFolderFilter.java" \
+  "$ROOT/froglog/src/rip/moth/cocoonshell/froglog/FroglogSmartFolderMatcher.java" \
   "$ROOT/froglog/test/FroglogGamesTest.java" \
   "$ROOT/froglog/test/FroglogStatsSummaryTest.java" \
   "$ROOT/froglog/test/FroglogGameInfoTest.java" \
@@ -89,7 +93,11 @@ javac --release 11 -encoding UTF-8 -cp "$JSON_JAR" -d "$WORK/froglog-test" \
   "$ROOT/froglog/test/FroglogQueueTest.java" \
   "$ROOT/froglog/test/FroglogTrackingTest.java" \
   "$ROOT/froglog/test/FroglogNowPlayingTest.java" \
-  "$ROOT/froglog/test/FroglogLinksTest.java"
+  "$ROOT/froglog/test/FroglogLinksTest.java" \
+  "$ROOT/froglog/test/FroglogSmartFolderFilterTest.java" \
+  "$ROOT/froglog/test/FroglogSmartFolderMatcherTest.java" \
+  "$ROOT/froglog/test/FroglogWishlistTest.java" \
+  "$ROOT/froglog/test/FroglogListsTest.java"
 java -cp "$WORK/froglog-test:$JSON_JAR" FroglogGamesTest
 java -cp "$WORK/froglog-test:$JSON_JAR" FroglogGameInfoTest
 java -cp "$WORK/froglog-test:$JSON_JAR" FroglogMatchTest
@@ -99,6 +107,10 @@ java -cp "$WORK/froglog-test:$JSON_JAR" FroglogTrackingTest
 java -cp "$WORK/froglog-test:$JSON_JAR" FroglogNowPlayingTest
 java -cp "$WORK/froglog-test:$JSON_JAR" FroglogLinksTest
 java -cp "$WORK/froglog-test:$JSON_JAR" FroglogStatsSummaryTest
+java -cp "$WORK/froglog-test:$JSON_JAR" FroglogSmartFolderFilterTest
+java -cp "$WORK/froglog-test:$JSON_JAR" FroglogSmartFolderMatcherTest
+java -cp "$WORK/froglog-test:$JSON_JAR" FroglogWishlistTest
+java -cp "$WORK/froglog-test:$JSON_JAR" FroglogListsTest
 
 FLAGS_SRC="$ROOT/froglog/src/rip/moth/cocoonshell/froglog/FroglogFlags.java"
 set_skip_setup() {
@@ -223,6 +235,8 @@ for token in (
     "FroglogPodActivity",
     "FroglogFriendActivity",
     "FroglogPicnicActivity",
+    "FroglogUpNextActivity",
+    "FroglogSmartFoldersActivity",
 ):
     if token.encode("utf-16le") not in manifest:
         raise SystemExit(f"manifest missing {token}")

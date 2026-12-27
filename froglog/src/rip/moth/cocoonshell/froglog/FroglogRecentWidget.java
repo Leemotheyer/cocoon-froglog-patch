@@ -109,14 +109,7 @@ public class FroglogRecentWidget extends AppWidgetProvider {
             return null;
         }
         String link = FroglogStore.link(context, FroglogMatch.linkKey(playing.title, playing.platformId));
-        if (link != null && link.indexOf(':') > 0) {
-            return link;
-        }
-        if ("no".equals(link) || recent == null || recent.games == null) {
-            return null;
-        }
-        FroglogGame match = FroglogMatch.best(recent.games, playing.title, playing.platformId);
-        return match == null ? null : FroglogLinks.value(match.id, match.live);
+        return link != null && link.indexOf(':') > 0 ? link : null;
     }
 
     /** How the tile is filled. Every size is in dp. */

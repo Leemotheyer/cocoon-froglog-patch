@@ -20,6 +20,14 @@ CLASSES = (
     "Lff/fi;",
     "Lwf/q1;",
     "Lff/so;",
+    "Lrip/moth/cocoonshell/data/model/Folder$SmartFolderType;",
+    "Lrip/moth/cocoonshell/data/model/SmartFolderKind;",
+    "Lrip/moth/cocoonshell/data/store/s0;",
+    "Lwf/a0;",
+    "Lig/q;",
+    "Lqf/b5;",
+    "Lnf/l;",
+    "Lnf/k3;",
 )
 
 
@@ -155,6 +163,29 @@ def main() -> None:
         widget = read(root / "after", "wf/q1.smali")
         host = method(widget, ".method public static final f(Landroid/view/View;)V")
         need(host, "GlassCompat;->styleAndroidWidget", "widget host")
+
+        smart_type = read(root / "after", "rip/moth/cocoonshell/data/model/Folder$SmartFolderType.smali")
+        need(smart_type, "FROGLOG:Lrip/moth/cocoonshell/data/model/Folder$SmartFolderType;", "smart folder type")
+        need(smart_type, "filled-new-array/range {v0 .. v13}", "smart folder type values")
+        smart_kind = read(root / "after", "rip/moth/cocoonshell/data/model/SmartFolderKind.smali")
+        need(smart_kind, "FROGLOG:Lrip/moth/cocoonshell/data/model/SmartFolderKind;", "smart folder kind")
+        evaluator = read(root / "after", "rip/moth/cocoonshell/data/store/s0.smali")
+        need(evaluator, "FroglogSmartFolder;->matchesFolder", "smart folder evaluator")
+        icon_map = read(root / "after", "wf/a0.smali")
+        need(icon_map, "FROGLOG:Lrip/moth/cocoonshell/data/model/SmartFolderKind;", "smart folder icon")
+        asset_map = read(root / "after", "ig/q.smali")
+        need(asset_map, "FROGLOG:Lrip/moth/cocoonshell/data/model/Folder$SmartFolderType;", "smart folder assets")
+        options = read(root / "after", "qf/b5.smali")
+        need(options, "FROGLOG:Lrip/moth/cocoonshell/data/model/Folder$SmartFolderType;", "smart folder option")
+        need(options, "filled-new-array/range {v0 .. v8}", "smart folder option array")
+        pick = read(root / "after", "nf/l.smali")
+        need(pick, 'const-string v7, "select_froglog"', "smart folder picker action")
+        handler = read(root / "after", "nf/k3.smali")
+        need(handler, 'const-string v12, "select_froglog"', "smart folder handler action")
+        need(handler, "FroglogSmartFolder;->openPicker", "smart folder handler open")
+        menu_after = read(root / "after", "of/n.smali")
+        j = method(menu_after, ".method public static final j(Landroid/content/Context;Ljava/lang/String;Lee/n0;ILjb/c;Ljb/e;Ljb/c;Ljb/a;)V")
+        need(j, "FroglogSmartFolder;->openPicker", "smart folder controller pick")
 
     print("patch check ok")
 

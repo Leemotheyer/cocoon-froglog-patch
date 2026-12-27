@@ -53,6 +53,7 @@ import org.jf.dexlib2.immutable.instruction.ImmutableInstruction11x;
 import org.jf.dexlib2.immutable.instruction.ImmutableInstruction20t;
 import org.jf.dexlib2.immutable.instruction.ImmutableInstruction21c;
 import org.jf.dexlib2.immutable.instruction.ImmutableInstruction21t;
+import org.jf.dexlib2.immutable.instruction.ImmutableInstruction22c;
 import org.jf.dexlib2.immutable.instruction.ImmutableInstruction22t;
 import org.jf.dexlib2.immutable.instruction.ImmutableInstruction22x;
 import org.jf.dexlib2.immutable.instruction.ImmutableInstruction23x;
@@ -114,6 +115,22 @@ public final class PatchCatalog {
     private static final String MENU_DISPATCH_SIG =
             "(Landroid/content/Context;Ljava/lang/String;Ljb/c;Ljb/e;Ljb/c;Ljb/a;)V";
     private static final String SHARE = "Lff/fi;";
+    private static final String SMART_TYPE = "Lrip/moth/cocoonshell/data/model/Folder$SmartFolderType;";
+    private static final String SMART_KIND = "Lrip/moth/cocoonshell/data/model/SmartFolderKind;";
+    private static final String SMART_EVAL = "Lrip/moth/cocoonshell/data/store/s0;";
+    private static final String SMART_ICON_MAP = "Lwf/a0;";
+    private static final String SMART_ASSET_MAP = "Lig/q;";
+    private static final String SMART_OPTIONS = "Lqf/b5;";
+    private static final String SMART_PICK = "Lnf/l;";
+    private static final String SMART_HANDLER = "Lnf/k3;";
+    private static final String SMART_HANDLER_SIG =
+            "(Landroid/content/Context;Ljava/lang/String;Ljb/c;Ljb/e;Ljb/c;Ljb/a;Ljb/a;)V";
+    private static final String MENU_DISPATCH_J_SIG =
+            "(Landroid/content/Context;Ljava/lang/String;Lee/n0;ILjb/c;Ljb/e;Ljb/c;Ljb/a;)V";
+    private static final String SMART_ACTIVATE_SIG =
+            "(Landroid/content/Context;Ljava/lang/String;Lee/n0;ILjb/c;Ljb/e;Ljb/c;Ljb/a;)V";
+    private static final String SMART_EVAL_SIG =
+            "(Lrip/moth/cocoonshell/data/model/Folder;Lrip/moth/cocoonshell/data/local/LauncherGameRow;Lsb/n;Ljava/util/Set;Ljava/util/Set;)Z";
     private static final String PICNIC_INFO_SIG =
             "(Lff/vd;Ljb/a;Ljava/lang/String;Lo1/p;Ly0/e0;I)V";
     private static final String PICNIC_ROW_SIG = "(Ljava/lang/String;Ljb/a;Lo1/p;Ly0/e0;I)V";
@@ -154,6 +171,14 @@ public final class PatchCatalog {
         ClassDef menuDispatch = null;
         ClassDef menuItems = null;
         ClassDef share = null;
+        ClassDef smartType = null;
+        ClassDef smartKind = null;
+        ClassDef smartEval = null;
+        ClassDef smartIconMap = null;
+        ClassDef smartAssetMap = null;
+        ClassDef smartOptions = null;
+        ClassDef smartPick = null;
+        ClassDef smartHandler = null;
         for (ClassDef cls : dex.getClasses()) {
             if (CATALOG.equals(cls.getType())) {
                 catalog = cls;
@@ -183,6 +208,7 @@ public final class PatchCatalog {
                 surfacePrefs = cls;
             } else if (GLASS_DRAW.equals(cls.getType())) {
                 glassDraw = cls;
+                smartHandler = cls;
             } else if (GLASS_HOST.equals(cls.getType())) {
                 glassHost = cls;
             } else if (WIDGET_HOST.equals(cls.getType())) {
@@ -197,12 +223,28 @@ public final class PatchCatalog {
                 menuItems = cls;
             } else if (SHARE.equals(cls.getType())) {
                 share = cls;
+            } else if (SMART_TYPE.equals(cls.getType())) {
+                smartType = cls;
+            } else if (SMART_KIND.equals(cls.getType())) {
+                smartKind = cls;
+            } else if (SMART_EVAL.equals(cls.getType())) {
+                smartEval = cls;
+            } else if (SMART_ICON_MAP.equals(cls.getType())) {
+                smartIconMap = cls;
+            } else if (SMART_ASSET_MAP.equals(cls.getType())) {
+                smartAssetMap = cls;
+            } else if (SMART_OPTIONS.equals(cls.getType())) {
+                smartOptions = cls;
+            } else if (SMART_PICK.equals(cls.getType())) {
+                smartPick = cls;
             }
         }
         if (catalog == null || session == null || pods == null || podAction == null || podLaunch == null || router == null
                 || friends == null || friendGate == null || friendTabs == null || friendMaps == null || friendClick == null
                 || theme == null || surfacePrefs == null
-                || glassDraw == null || glassHost == null || widgetHost == null || statusBar == null || icons == null || menuDispatch == null || menuItems == null || share == null) {
+                || glassDraw == null || glassHost == null || widgetHost == null || statusBar == null || icons == null || menuDispatch == null || menuItems == null || share == null
+                || smartType == null || smartKind == null || smartEval == null || smartIconMap == null
+                || smartAssetMap == null || smartOptions == null || smartPick == null || smartHandler == null) {
             throw new IllegalStateException("catalog=" + (catalog != null) + " session=" + (session != null)
                     + " pods=" + (pods != null) + " podAction=" + (podAction != null) + " podLaunch=" + (podLaunch != null)
                     + " router=" + (router != null)
@@ -212,7 +254,11 @@ public final class PatchCatalog {
                     + " glassDraw=" + (glassDraw != null) + " glassHost=" + (glassHost != null)
                     + " widgetHost=" + (widgetHost != null) + " statusBar=" + (statusBar != null)
                     + " icons=" + (icons != null) + " menuDispatch=" + (menuDispatch != null)
-                    + " menuItems=" + (menuItems != null) + " share=" + (share != null));
+                    + " menuItems=" + (menuItems != null) + " share=" + (share != null)
+                    + " smartType=" + (smartType != null) + " smartKind=" + (smartKind != null)
+                    + " smartEval=" + (smartEval != null) + " smartIconMap=" + (smartIconMap != null)
+                    + " smartAssetMap=" + (smartAssetMap != null) + " smartOptions=" + (smartOptions != null) + " smartPick=" + (smartPick != null)
+                    + " smartHandler=" + (smartHandler != null));
         }
         final ClassDef catalogReplacement = patchCatalog(catalog);
         final ClassDef sessionReplacement = patchSession(session);
@@ -227,7 +273,6 @@ public final class PatchCatalog {
         final ClassDef clickReplacement = patchFriendClick(friendClick);
         final ClassDef themeReplacement = patchTheme(theme);
         final ClassDef surfacePrefsReplacement = patchSurfacePrefs(surfacePrefs);
-        final ClassDef glassDrawReplacement = prefixGlassMethods(glassDraw, "b");
         final ClassDef menuDispatchReplacement = prefixMenuAction(menuDispatch, "h");
         final ClassDef menuItemsReplacement = patchMenuItems(menuItems);
         final ClassDef picnicReplacement = patchPicnic(share);
@@ -235,6 +280,14 @@ public final class PatchCatalog {
         final ClassDef widgetHostReplacement = patchWidgetHost(widgetHost);
         final ClassDef statusBarReplacement = patchStatusBar(statusBar);
         final ClassDef iconsReplacement = patchIcons(icons);
+        final ClassDef smartTypeReplacement = patchSmartEnum(smartType, "FROGLOG");
+        final ClassDef smartKindReplacement = patchSmartEnum(smartKind, "FROGLOG");
+        final ClassDef smartEvalReplacement = patchSmartEvaluator(smartEval);
+        final ClassDef smartIconMapReplacement = patchSmartIconMap(smartIconMap);
+        final ClassDef smartAssetMapReplacement = patchSmartAssetMap(smartAssetMap);
+        final ClassDef smartOptionsReplacement = patchSmartOptions(smartOptions);
+        final ClassDef smartPickReplacement = patchSmartPickAction(smartPick);
+        final ClassDef glassDrawReplacement = patchSmartActionHandler(prefixGlassMethods(glassDraw, "b"));
         final DexBackedDexFile source = dex;
         DexFileFactory.writeDexFile(args[1], new DexFile() {
             @Override
@@ -283,6 +336,20 @@ public final class PatchCatalog {
                         classes.add(menuItemsReplacement);
                     } else if (SHARE.equals(cls.getType())) {
                         classes.add(picnicReplacement);
+                    } else if (SMART_TYPE.equals(cls.getType())) {
+                        classes.add(smartTypeReplacement);
+                    } else if (SMART_KIND.equals(cls.getType())) {
+                        classes.add(smartKindReplacement);
+                    } else if (SMART_EVAL.equals(cls.getType())) {
+                        classes.add(smartEvalReplacement);
+                    } else if (SMART_ICON_MAP.equals(cls.getType())) {
+                        classes.add(smartIconMapReplacement);
+                    } else if (SMART_ASSET_MAP.equals(cls.getType())) {
+                        classes.add(smartAssetMapReplacement);
+                    } else if (SMART_OPTIONS.equals(cls.getType())) {
+                        classes.add(smartOptionsReplacement);
+                    } else if (SMART_PICK.equals(cls.getType())) {
+                        classes.add(smartPickReplacement);
                     } else {
                         classes.add(cls);
                     }
@@ -1223,6 +1290,673 @@ public final class PatchCatalog {
                 Collections.emptyList()));
     }
 
+    /** Appends a FROGLOG constant to one of Cocoon's smart-folder enums. */
+    private static ClassDef patchSmartEnum(ClassDef cls, String name) {
+        List<Field> statics = new ArrayList<Field>();
+        boolean has = false;
+        for (Field field : cls.getStaticFields()) {
+            if (name.equals(field.getName())) {
+                has = true;
+            }
+            statics.add(field);
+        }
+        if (!has) {
+            statics.add(new ImmutableField(cls.getType(), name, cls.getType(), 0x4019, null,
+                    Collections.emptySet(), Collections.emptySet()));
+        }
+        int ordinal = -1;
+        for (Method method : cls.getDirectMethods()) {
+            if ("$values".equals(method.getName()) && ("()[" + cls.getType()).equals(signature(method))) {
+                ordinal = smartEnumCount(method, cls.getType());
+            }
+        }
+        if (ordinal < 0) {
+            throw new IllegalStateException(cls.getType() + " values not found");
+        }
+        List<Method> direct = new ArrayList<Method>();
+        boolean clinit = false;
+        boolean values = false;
+        for (Method method : cls.getDirectMethods()) {
+            if ("<clinit>".equals(method.getName())) {
+                direct.add(patchSmartEnumClinit(method, cls.getType(), name, ordinal));
+                clinit = true;
+            } else if ("$values".equals(method.getName()) && ("()[" + cls.getType()).equals(signature(method))) {
+                direct.add(patchSmartEnumValues(method, cls.getType(), name, ordinal));
+                values = true;
+            } else {
+                direct.add(method);
+            }
+        }
+        if (!clinit || !values) {
+            throw new IllegalStateException(cls.getType() + " enum clinit=" + clinit + " values=" + values);
+        }
+        List<Method> virtual = new ArrayList<Method>();
+        for (Method method : cls.getVirtualMethods()) {
+            virtual.add(method);
+        }
+        System.out.println("smart enum " + cls.getType() + " " + name + " ordinal " + ordinal);
+        return new ImmutableClassDef(cls.getType(), cls.getAccessFlags(), cls.getSuperclass(),
+                cls.getInterfaces(), cls.getSourceFile(), cls.getAnnotations(),
+                statics, cls.getInstanceFields(), direct, virtual);
+    }
+
+    private static int smartEnumCount(Method method, String type) {
+        for (Instruction instruction : method.getImplementation().getInstructions()) {
+            if (instruction.getOpcode() == Opcode.FILLED_NEW_ARRAY_RANGE
+                    && instruction instanceof ReferenceInstruction
+                    && instruction instanceof org.jf.dexlib2.iface.instruction.RegisterRangeInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof TypeReference && ("[" + type).equals(((TypeReference) ref).getType())) {
+                    return ((org.jf.dexlib2.iface.instruction.RegisterRangeInstruction) instruction).getRegisterCount();
+                }
+            }
+        }
+        throw new IllegalStateException(type + " values array not found");
+    }
+
+    private static Method patchSmartEnumClinit(Method method, String type, String name, int ordinal) {
+        MethodImplementation impl = method.getImplementation();
+        List<Instruction> original = new ArrayList<Instruction>();
+        for (Instruction instruction : impl.getInstructions()) {
+            original.add(instruction);
+        }
+        int insert = -1;
+        for (int i = 0; i < original.size(); i++) {
+            Instruction instruction = original.get(i);
+            if (instruction.getOpcode() == Opcode.INVOKE_STATIC && instruction instanceof ReferenceInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof MethodReference && type.equals(((MethodReference) ref).getDefiningClass())
+                        && "$values".equals(((MethodReference) ref).getName())) {
+                    insert = i;
+                    break;
+                }
+            }
+        }
+        if (insert < 0) {
+            throw new IllegalStateException(type + " clinit values call not found");
+        }
+        List<Instruction> extra = new ArrayList<Instruction>();
+        extra.add(new ImmutableInstruction21c(Opcode.NEW_INSTANCE, 0, new ImmutableTypeReference(type)));
+        extra.add(new ImmutableInstruction21c(Opcode.CONST_STRING, 1, new ImmutableStringReference(name)));
+        extra.add(new org.jf.dexlib2.immutable.instruction.ImmutableInstruction21s(Opcode.CONST_16, 2, ordinal));
+        extra.add(new ImmutableInstruction35c(Opcode.INVOKE_DIRECT, 3, 0, 1, 2, 0, 0,
+                new ImmutableMethodReference(type, "<init>",
+                        Arrays.asList("Ljava/lang/String;", "I"), "V")));
+        extra.add(new ImmutableInstruction21c(Opcode.SPUT_OBJECT, 0,
+                new ImmutableFieldReference(type, name, type)));
+        int[] addresses = addresses(original);
+        int insertAt = addresses[insert];
+        int added = instructionWidth(extra);
+        int[] switchAt = switchAddresses(original, addresses);
+        List<Instruction> rewritten = new ArrayList<Instruction>();
+        for (int i = 0; i < original.size(); i++) {
+            if (i == insert) {
+                rewritten.addAll(extra);
+            }
+            rewritten.add(retarget(original.get(i), addresses[i], switchAt[i], insertAt, added));
+        }
+        return replace(method, new ImmutableMethodImplementation(
+                Math.max(impl.getRegisterCount(), 3),
+                rewritten,
+                shiftTries(impl.getTryBlocks(), insertAt, added),
+                Collections.emptyList()));
+    }
+
+    private static Method patchSmartEnumValues(Method method, String type, String name, int ordinal) {
+        MethodImplementation impl = method.getImplementation();
+        List<Instruction> rewritten = new ArrayList<Instruction>();
+        boolean patched = false;
+        for (Instruction instruction : impl.getInstructions()) {
+            if (!patched && instruction.getOpcode() == Opcode.FILLED_NEW_ARRAY_RANGE
+                    && instruction instanceof ReferenceInstruction
+                    && instruction instanceof org.jf.dexlib2.iface.instruction.RegisterRangeInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof TypeReference && ("[" + type).equals(((TypeReference) ref).getType())) {
+                    org.jf.dexlib2.iface.instruction.RegisterRangeInstruction range =
+                            (org.jf.dexlib2.iface.instruction.RegisterRangeInstruction) instruction;
+                    rewritten.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, ordinal,
+                            new ImmutableFieldReference(type, name, type)));
+                    rewritten.add(new ImmutableInstruction3rc(Opcode.FILLED_NEW_ARRAY_RANGE,
+                            range.getStartRegister(), range.getRegisterCount() + 1,
+                            new ImmutableTypeReference("[" + type)));
+                    patched = true;
+                    continue;
+                }
+            }
+            rewritten.add(instruction);
+        }
+        if (!patched) {
+            throw new IllegalStateException(type + " values array not found");
+        }
+        return replace(method, new ImmutableMethodImplementation(
+                Math.max(impl.getRegisterCount(), ordinal + 1),
+                rewritten,
+                impl.getTryBlocks(),
+                Collections.emptyList()));
+    }
+
+    /** Handle Froglog smart folders before Cocoon's own smart-folder switch. */
+    private static ClassDef patchSmartEvaluator(ClassDef eval) {
+        List<Method> direct = new ArrayList<Method>();
+        boolean patched = false;
+        for (Method method : eval.getDirectMethods()) {
+            if ("c".equals(method.getName()) && SMART_EVAL_SIG.equals(signature(method))) {
+                direct.add(patchSmartEvaluatorMethod(method));
+                patched = true;
+            } else {
+                direct.add(method);
+            }
+        }
+        List<Method> virtual = new ArrayList<Method>();
+        for (Method method : eval.getVirtualMethods()) {
+            virtual.add(method);
+        }
+        if (!patched) {
+            throw new IllegalStateException("smart folder evaluator not found");
+        }
+        return copyClass(eval, direct, virtual);
+    }
+
+    private static Method patchSmartEvaluatorMethod(Method method) {
+        MethodImplementation impl = method.getImplementation();
+        // static c(Folder, LauncherGameRow, Pattern, Set, Set); p0=v5, p1=v6 in .registers 10
+        List<Instruction> prefix = new ArrayList<Instruction>();
+        prefix.add(new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 1, 5, 0, 0, 0, 0,
+                new ImmutableMethodReference("Lrip/moth/cocoonshell/data/model/Folder;",
+                        "getSmartFolderType", Collections.<String>emptyList(),
+                        "Lrip/moth/cocoonshell/data/model/Folder$SmartFolderType;")));
+        prefix.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0));
+        prefix.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, 1,
+                new ImmutableFieldReference(SMART_TYPE, "FROGLOG", SMART_TYPE)));
+        prefix.add(new ImmutableInstruction22t(Opcode.IF_NE, 0, 1, 8));
+        prefix.add(new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 2, 5, 6, 0, 0, 0,
+                new ImmutableMethodReference("Lrip/moth/cocoonshell/froglog/FroglogSmartFolder;",
+                        "matchesFolder", Arrays.asList("Ljava/lang/Object;", "Ljava/lang/Object;"), "Z")));
+        prefix.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT, 0));
+        prefix.add(new ImmutableInstruction11x(Opcode.RETURN, 0));
+        prefix.add(new ImmutableInstruction10x(Opcode.NOP));
+        int added = instructionWidth(prefix);
+        List<Instruction> original = new ArrayList<Instruction>();
+        for (Instruction instruction : impl.getInstructions()) {
+            original.add(instruction);
+        }
+        int[] addresses = addresses(original);
+        int[] switchAt = switchAddresses(original, addresses);
+        List<Instruction> rewritten = new ArrayList<Instruction>(prefix);
+        for (int i = 0; i < original.size(); i++) {
+            rewritten.add(retarget(original.get(i), addresses[i], switchAt[i], 0, added));
+        }
+        System.out.println("smart evaluator prefix " + added);
+        return replace(method, new ImmutableMethodImplementation(
+                impl.getRegisterCount(), rewritten,
+                shiftTries(impl.getTryBlocks(), 0, added),
+                Collections.emptyList()));
+    }
+
+    /** Give FROGLOG folders the star fallback icon Cocoon uses for Favorites. */
+    private static ClassDef patchSmartIconMap(ClassDef map) {
+        List<Method> direct = new ArrayList<Method>();
+        boolean patched = false;
+        for (Method method : map.getDirectMethods()) {
+            if ("<clinit>".equals(method.getName())) {
+                direct.add(patchSmartIconMapClinit(method));
+                patched = true;
+            } else {
+                direct.add(method);
+            }
+        }
+        if (!patched) {
+            throw new IllegalStateException("smart icon map initializer not found");
+        }
+        List<Method> virtual = new ArrayList<Method>();
+        for (Method method : map.getVirtualMethods()) {
+            virtual.add(method);
+        }
+        return copyClass(map, direct, virtual);
+    }
+
+    private static Method patchSmartIconMapClinit(Method method) {
+        MethodImplementation impl = method.getImplementation();
+        List<Instruction> original = new ArrayList<Instruction>();
+        for (Instruction instruction : impl.getInstructions()) {
+            original.add(instruction);
+        }
+        int insert = -1;
+        for (int i = 0; i < original.size(); i++) {
+            Instruction instruction = original.get(i);
+            if (instruction.getOpcode() == Opcode.SPUT_OBJECT && instruction instanceof ReferenceInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof FieldReference && SMART_ICON_MAP.equals(((FieldReference) ref).getDefiningClass())
+                        && "a".equals(((FieldReference) ref).getName())) {
+                    insert = i;
+                    break;
+                }
+            }
+        }
+        if (insert < 0) {
+            throw new IllegalStateException("smart icon map field store not found");
+        }
+        List<Instruction> extra = new ArrayList<Instruction>();
+        extra.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, 1,
+                new ImmutableFieldReference(SMART_KIND, "FROGLOG", SMART_KIND)));
+        extra.add(new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 1, 1, 0, 0, 0, 0,
+                new ImmutableMethodReference("Ljava/lang/Enum;", "ordinal",
+                        Collections.<String>emptyList(), "I")));
+        extra.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT, 1));
+        extra.add(new org.jf.dexlib2.immutable.instruction.ImmutableInstruction11n(Opcode.CONST_4, 2, 2));
+        extra.add(new ImmutableInstruction23x(Opcode.APUT, 2, 0, 1));
+        int[] addresses = addresses(original);
+        int insertAt = addresses[insert];
+        int added = instructionWidth(extra);
+        int[] switchAt = switchAddresses(original, addresses);
+        List<Instruction> rewritten = new ArrayList<Instruction>();
+        for (int i = 0; i < original.size(); i++) {
+            if (i == insert) {
+                rewritten.addAll(extra);
+            }
+            rewritten.add(retarget(original.get(i), addresses[i], switchAt[i], insertAt, added));
+        }
+        return replace(method, new ImmutableMethodImplementation(
+                impl.getRegisterCount(), rewritten,
+                shiftTries(impl.getTryBlocks(), insertAt, added),
+                Collections.emptyList()));
+    }
+
+    /** Map FROGLOG to the favorites theme assets so its folder tile has an icon. */
+    private static ClassDef patchSmartAssetMap(ClassDef map) {
+        List<Method> direct = new ArrayList<Method>();
+        boolean patched = false;
+        for (Method method : map.getDirectMethods()) {
+            if ("<clinit>".equals(method.getName())) {
+                direct.add(patchSmartAssetMapClinit(method));
+                patched = true;
+            } else {
+                direct.add(method);
+            }
+        }
+        if (!patched) {
+            throw new IllegalStateException("smart asset map initializer not found");
+        }
+        List<Method> virtual = new ArrayList<Method>();
+        for (Method method : map.getVirtualMethods()) {
+            virtual.add(method);
+        }
+        return copyClass(map, direct, virtual);
+    }
+
+    private static Method patchSmartAssetMapClinit(Method method) {
+        MethodImplementation impl = method.getImplementation();
+        List<Instruction> original = new ArrayList<Instruction>();
+        for (Instruction instruction : impl.getInstructions()) {
+            original.add(instruction);
+        }
+        int insert = -1;
+        for (int i = 0; i < original.size(); i++) {
+            Instruction instruction = original.get(i);
+            if (instruction.getOpcode() == Opcode.SPUT_OBJECT && instruction instanceof ReferenceInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof FieldReference && SMART_ASSET_MAP.equals(((FieldReference) ref).getDefiningClass())
+                        && "b".equals(((FieldReference) ref).getName())) {
+                    insert = i;
+                    break;
+                }
+            }
+        }
+        if (insert < 0) {
+            throw new IllegalStateException("smart asset map field store not found");
+        }
+        List<Instruction> extra = new ArrayList<Instruction>();
+        extra.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, 1,
+                new ImmutableFieldReference(SMART_TYPE, "FROGLOG", SMART_TYPE)));
+        extra.add(new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 1, 1, 0, 0, 0, 0,
+                new ImmutableMethodReference("Ljava/lang/Enum;", "ordinal",
+                        Collections.<String>emptyList(), "I")));
+        extra.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT, 1));
+        extra.add(new org.jf.dexlib2.immutable.instruction.ImmutableInstruction11n(Opcode.CONST_4, 2, 1));
+        extra.add(new ImmutableInstruction23x(Opcode.APUT, 2, 0, 1));
+        int[] addresses = addresses(original);
+        int insertAt = addresses[insert];
+        int added = instructionWidth(extra);
+        int[] switchAt = switchAddresses(original, addresses);
+        List<Instruction> rewritten = new ArrayList<Instruction>();
+        for (int i = 0; i < original.size(); i++) {
+            if (i == insert) {
+                rewritten.addAll(extra);
+            }
+            rewritten.add(retarget(original.get(i), addresses[i], switchAt[i], insertAt, added));
+        }
+        return replace(method, new ImmutableMethodImplementation(
+                impl.getRegisterCount(), rewritten,
+                shiftTries(impl.getTryBlocks(), insertAt, added),
+                Collections.emptyList()));
+    }
+
+    /** Append the Froglog option to Cocoon's smart-folder type list. */
+    private static ClassDef patchSmartOptions(ClassDef cls) {
+        List<Method> direct = new ArrayList<Method>();
+        boolean patched = false;
+        for (Method method : cls.getDirectMethods()) {
+            if ("<clinit>".equals(method.getName())) {
+                direct.add(patchSmartOptionsClinit(method));
+                patched = true;
+            } else {
+                direct.add(method);
+            }
+        }
+        if (!patched) {
+            throw new IllegalStateException("smart options initializer not found");
+        }
+        List<Method> virtual = new ArrayList<Method>();
+        for (Method method : cls.getVirtualMethods()) {
+            virtual.add(method);
+        }
+        return copyClass(cls, direct, virtual);
+    }
+
+    private static Method patchSmartOptionsClinit(Method method) {
+        MethodImplementation impl = method.getImplementation();
+        List<Instruction> original = new ArrayList<Instruction>();
+        for (Instruction instruction : impl.getInstructions()) {
+            original.add(instruction);
+        }
+        int rangeIndex = -1;
+        for (int i = 0; i < original.size(); i++) {
+            Instruction instruction = original.get(i);
+            if (instruction.getOpcode() == Opcode.FILLED_NEW_ARRAY_RANGE
+                    && instruction instanceof ReferenceInstruction
+                    && instruction instanceof org.jf.dexlib2.iface.instruction.RegisterRangeInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof TypeReference && "[Lqf/l6;".equals(((TypeReference) ref).getType())) {
+                    rangeIndex = i;
+                    break;
+                }
+            }
+        }
+        if (rangeIndex < 0) {
+            throw new IllegalStateException("smart options array not found");
+        }
+        List<Instruction> extra = new ArrayList<Instruction>();
+        extra.add(new ImmutableInstruction21c(Opcode.NEW_INSTANCE, 8, new ImmutableTypeReference("Lqf/l6;")));
+        extra.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, 9,
+                new ImmutableFieldReference(SMART_TYPE, "FROGLOG", SMART_TYPE)));
+        extra.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, 10,
+                new ImmutableFieldReference(ICONS, "FROGLOG", ICONS)));
+        extra.add(new org.jf.dexlib2.immutable.instruction.ImmutableInstruction31i(Opcode.CONST, 11, 0x7f0e07eb));
+        extra.add(new org.jf.dexlib2.immutable.instruction.ImmutableInstruction31i(Opcode.CONST, 12, 0x7f0e07e8));
+        extra.add(new org.jf.dexlib2.immutable.instruction.ImmutableInstruction11n(Opcode.CONST_4, 13, 1));
+        extra.add(new ImmutableInstruction3rc(Opcode.INVOKE_DIRECT_RANGE, 8, 6,
+                new ImmutableMethodReference("Lqf/l6;", "<init>",
+                        Arrays.asList(SMART_TYPE, "Lhf/b;", "I", "I", "Z"), "V")));
+        org.jf.dexlib2.iface.instruction.RegisterRangeInstruction range =
+                (org.jf.dexlib2.iface.instruction.RegisterRangeInstruction) original.get(rangeIndex);
+        List<Instruction> rewritten = new ArrayList<Instruction>();
+        int insertAt = addresses(original)[rangeIndex];
+        int added = instructionWidth(extra);
+        int[] addresses = addresses(original);
+        int[] switchAt = switchAddresses(original, addresses);
+        for (int i = 0; i < original.size(); i++) {
+            if (i == rangeIndex) {
+                rewritten.addAll(extra);
+                rewritten.add(new ImmutableInstruction3rc(Opcode.FILLED_NEW_ARRAY_RANGE,
+                        range.getStartRegister(), range.getRegisterCount() + 1,
+                        new ImmutableTypeReference("[Lqf/l6;")));
+            } else {
+                rewritten.add(retarget(original.get(i), addresses[i], switchAt[i], insertAt, added));
+            }
+        }
+        return replace(method, new ImmutableMethodImplementation(
+                Math.max(impl.getRegisterCount(), 14), rewritten,
+                shiftTries(impl.getTryBlocks(), insertAt, added),
+                Collections.emptyList()));
+    }
+
+    /** nf.l turns the selected smart-folder option into an action string. */
+    private static ClassDef patchSmartPickAction(ClassDef cls) {
+        List<Method> direct = new ArrayList<Method>();
+        for (Method method : cls.getDirectMethods()) {
+            direct.add(method);
+        }
+        List<Method> virtual = new ArrayList<Method>();
+        boolean patched = false;
+        for (Method method : cls.getVirtualMethods()) {
+            if ("invoke".equals(method.getName()) && "()Ljava/lang/Object;".equals(signature(method))
+                    && method.getImplementation() != null) {
+                virtual.add(patchSmartPickInvoke(method));
+                patched = true;
+            } else {
+                virtual.add(method);
+            }
+        }
+        if (!patched) {
+            throw new IllegalStateException("smart pick action not found");
+        }
+        return copyClass(cls, direct, virtual);
+    }
+
+    private static Method patchSmartPickInvoke(Method method) {
+        MethodImplementation impl = method.getImplementation();
+        List<Instruction> original = new ArrayList<Instruction>();
+        for (Instruction instruction : impl.getInstructions()) {
+            original.add(instruction);
+        }
+        int insert = -1;
+        for (int i = 0; i < original.size(); i++) {
+            Instruction instruction = original.get(i);
+            if (instruction.getOpcode() == Opcode.SGET_OBJECT && instruction instanceof ReferenceInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof FieldReference && "Lqf/a5;".equals(((FieldReference) ref).getDefiningClass())
+                        && "a".equals(((FieldReference) ref).getName())) {
+                    insert = i;
+                    break;
+                }
+            }
+        }
+        if (insert < 0) {
+            throw new IllegalStateException("smart pick switch map not found");
+        }
+        List<Instruction> extra = new ArrayList<Instruction>();
+        extra.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, 3,
+                new ImmutableFieldReference(SMART_TYPE, "FROGLOG", SMART_TYPE)));
+        extra.add(new ImmutableInstruction22t(Opcode.IF_NE, 0, 3, 12));
+        extra.add(new ImmutableInstruction21c(Opcode.CONST_STRING, 7,
+                new ImmutableStringReference("select_froglog")));
+        extra.add(new ImmutableInstruction35c(Opcode.INVOKE_INTERFACE, 2, 2, 7, 0, 0, 0,
+                new ImmutableMethodReference("Ljb/c;", "invoke",
+                        Collections.singletonList("Ljava/lang/Object;"), "Ljava/lang/Object;")));
+        extra.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0));
+        extra.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, 0,
+                new ImmutableFieldReference("Lsa/z;", "a", "Lsa/z;")));
+        extra.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0));
+        extra.add(new ImmutableInstruction10x(Opcode.NOP));
+        return spliceBefore(method, original, insert, extra);
+    }
+
+    /** nf.k3 handles the smart-folder picker action string. */
+    private static ClassDef patchSmartActionHandler(ClassDef cls) {
+        List<Method> direct = new ArrayList<Method>();
+        boolean patched = false;
+        boolean activate = false;
+        for (Method method : cls.getDirectMethods()) {
+            if ("m1".equals(method.getName()) && SMART_HANDLER_SIG.equals(signature(method))
+                    && method.getImplementation() != null) {
+                direct.add(patchSmartHandlerMethod(method));
+                patched = true;
+            } else if ("n1".equals(method.getName()) && SMART_ACTIVATE_SIG.equals(signature(method))
+                    && method.getImplementation() != null) {
+                direct.add(patchSmartListActivate(method));
+                activate = true;
+            } else {
+                direct.add(method);
+            }
+        }
+        List<Method> virtual = new ArrayList<Method>();
+        for (Method method : cls.getVirtualMethods()) {
+            virtual.add(method);
+        }
+        if (!patched || !activate) {
+            throw new IllegalStateException("smart action handler=" + patched + " activate=" + activate);
+        }
+        return copyClass(cls, direct, virtual);
+    }
+
+    private static Method patchSmartListActivate(Method method) {
+        MethodImplementation impl = method.getImplementation();
+        List<Instruction> original = new ArrayList<Instruction>();
+        for (Instruction instruction : impl.getInstructions()) {
+            original.add(instruction);
+        }
+        int insert = -1;
+        for (int i = 0; i + 1 < original.size(); i++) {
+            Instruction instruction = original.get(i);
+            if (instruction.getOpcode() == Opcode.CHECK_CAST && instruction instanceof ReferenceInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof TypeReference && "Lqf/l6;".equals(((TypeReference) ref).getType())) {
+                    Instruction next = original.get(i + 1);
+                    if (next.getOpcode() == Opcode.IGET_OBJECT && next instanceof ReferenceInstruction) {
+                        Reference nref = ((ReferenceInstruction) next).getReference();
+                        if (nref instanceof FieldReference && "Lqf/l6;".equals(((FieldReference) nref).getDefiningClass())
+                                && "a".equals(((FieldReference) nref).getName())) {
+                            insert = i;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (insert < 0) {
+            throw new IllegalStateException("smart list activate click not found");
+        }
+        List<Instruction> extra = new ArrayList<Instruction>();
+        extra.add(new ImmutableInstruction22c(Opcode.IGET_OBJECT, 1, 0,
+                new ImmutableFieldReference("Lqf/l6;", "a", SMART_TYPE)));
+        extra.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, 3,
+                new ImmutableFieldReference(SMART_TYPE, "FROGLOG", SMART_TYPE)));
+        extra.add(new ImmutableInstruction22t(Opcode.IF_NE, 1, 3, 6));
+        extra.add(new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0,
+                new ImmutableMethodReference("Lrip/moth/cocoonshell/froglog/FroglogSmartFolder;",
+                        "openPicker", Collections.<String>emptyList(), "V")));
+        extra.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));
+        return spliceAfterAndReplace(method, original, insert, extra);
+    }
+
+    private static Method patchSmartHandlerMethod(Method method) {
+        MethodImplementation impl = method.getImplementation();
+        List<Instruction> original = new ArrayList<Instruction>();
+        for (Instruction instruction : impl.getInstructions()) {
+            original.add(instruction);
+        }
+        int insert = -1;
+        for (int i = 0; i < original.size(); i++) {
+            Instruction instruction = original.get(i);
+            if (instruction.getOpcode() == Opcode.CONST_STRING && instruction instanceof ReferenceInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof org.jf.dexlib2.iface.reference.StringReference
+                        && "select_custom".equals(((org.jf.dexlib2.iface.reference.StringReference) ref).getString())) {
+                    insert = i;
+                    break;
+                }
+            }
+        }
+        if (insert < 0) {
+            throw new IllegalStateException("select_custom action not found");
+        }
+        List<Instruction> extra = new ArrayList<Instruction>();
+        extra.add(new ImmutableInstruction21c(Opcode.CONST_STRING, 12,
+                new ImmutableStringReference("select_froglog")));
+        extra.add(new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 2, 0, 12, 0, 0, 0,
+                new ImmutableMethodReference("Ljava/lang/String;", "equals",
+                        Collections.singletonList("Ljava/lang/Object;"), "Z")));
+        extra.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT, 12));
+        extra.add(new ImmutableInstruction21t(Opcode.IF_EQZ, 12, 6));
+        extra.add(new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0,
+                new ImmutableMethodReference("Lrip/moth/cocoonshell/froglog/FroglogSmartFolder;",
+                        "openPicker", Collections.<String>emptyList(), "V")));
+        extra.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));
+        return spliceBefore(method, original, insert, extra);
+    }
+
+    /** of.n.j handles the controller activate action on the smart-folder option list. */
+    private static Method patchMenuPickList(Method method) {
+        MethodImplementation impl = method.getImplementation();
+        List<Instruction> original = new ArrayList<Instruction>();
+        for (Instruction instruction : impl.getInstructions()) {
+            original.add(instruction);
+        }
+        int insert = -1;
+        for (int i = 0; i + 1 < original.size(); i++) {
+            Instruction instruction = original.get(i);
+            if (instruction.getOpcode() == Opcode.CHECK_CAST && instruction instanceof ReferenceInstruction) {
+                Reference ref = ((ReferenceInstruction) instruction).getReference();
+                if (ref instanceof TypeReference && "Lqf/l6;".equals(((TypeReference) ref).getType())) {
+                    Instruction next = original.get(i + 1);
+                    if (next.getOpcode() == Opcode.IGET_OBJECT && next instanceof ReferenceInstruction) {
+                        Reference nref = ((ReferenceInstruction) next).getReference();
+                        if (nref instanceof FieldReference && "Lqf/l6;".equals(((FieldReference) nref).getDefiningClass())
+                                && "a".equals(((FieldReference) nref).getName())) {
+                            insert = i;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (insert < 0) {
+            throw new IllegalStateException("smart folder option list click not found");
+        }
+        List<Instruction> extra = new ArrayList<Instruction>();
+        extra.add(new ImmutableInstruction22c(Opcode.IGET_OBJECT, 1, 0,
+                new ImmutableFieldReference("Lqf/l6;", "a", SMART_TYPE)));
+        extra.add(new ImmutableInstruction21c(Opcode.SGET_OBJECT, 2,
+                new ImmutableFieldReference(SMART_TYPE, "FROGLOG", SMART_TYPE)));
+        extra.add(new ImmutableInstruction22t(Opcode.IF_NE, 1, 2, 6));
+        extra.add(new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0,
+                new ImmutableMethodReference("Lrip/moth/cocoonshell/froglog/FroglogSmartFolder;",
+                        "openPicker", Collections.<String>emptyList(), "V")));
+        extra.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));
+        return spliceAfterAndReplace(method, original, insert, extra);
+    }
+
+    private static Method spliceBefore(Method method, List<Instruction> original, int insert,
+            List<Instruction> extra) {
+        MethodImplementation impl = method.getImplementation();
+        int[] addresses = addresses(original);
+        int insertAt = addresses[insert];
+        int added = instructionWidth(extra);
+        int[] switchAt = switchAddresses(original, addresses);
+        List<Instruction> rewritten = new ArrayList<Instruction>();
+        for (int i = 0; i < original.size(); i++) {
+            if (i == insert) {
+                rewritten.addAll(extra);
+            }
+            rewritten.add(retarget(original.get(i), addresses[i], switchAt[i], insertAt, added));
+        }
+        return replace(method, new ImmutableMethodImplementation(
+                impl.getRegisterCount(), rewritten,
+                shiftTries(impl.getTryBlocks(), insertAt, added),
+                Collections.emptyList()));
+    }
+
+    private static Method spliceAfterAndReplace(Method method, List<Instruction> original, int index,
+            List<Instruction> extra) {
+        MethodImplementation impl = method.getImplementation();
+        int[] addresses = addresses(original);
+        int insert = index + 1;
+        int insertAt = addresses[insert];
+        int added = instructionWidth(extra);
+        int[] switchAt = switchAddresses(original, addresses);
+        List<Instruction> rewritten = new ArrayList<Instruction>();
+        for (int i = 0; i < original.size(); i++) {
+            if (i == insert) {
+                rewritten.addAll(extra);
+            }
+            rewritten.add(retarget(original.get(i), addresses[i], switchAt[i], insertAt, added));
+        }
+        return replace(method, new ImmutableMethodImplementation(
+                impl.getRegisterCount(), rewritten,
+                shiftTries(impl.getTryBlocks(), insertAt, added),
+                Collections.emptyList()));
+    }
+
     private static ClassDef patchFriendTabEnum(ClassDef tabs) {
         List<Field> statics = new ArrayList<Field>();
         boolean hasFroglog = false;
@@ -2150,18 +2884,26 @@ public final class PatchCatalog {
     /** Context menu clicks reach Cocoon's action switch here. Froglog's own action returns early. */
     private static ClassDef prefixMenuAction(ClassDef cls, String name) {
         int patched = 0;
+        boolean pickPatched = false;
         List<Method> direct = new ArrayList<Method>();
         for (Method method : cls.getDirectMethods()) {
             if (name.equals(method.getName()) && MENU_DISPATCH_SIG.equals(signature(method))
                     && method.getImplementation() != null) {
                 direct.add(prefixMenuDispatch(method));
                 patched++;
+            } else if ("j".equals(method.getName()) && MENU_DISPATCH_J_SIG.equals(signature(method))
+                    && method.getImplementation() != null) {
+                direct.add(patchMenuPickList(method));
+                pickPatched = true;
             } else {
                 direct.add(method);
             }
         }
         if (patched != 1) {
             throw new IllegalStateException(cls.getType() + " menu dispatch " + patched);
+        }
+        if (!pickPatched) {
+            throw new IllegalStateException(cls.getType() + " menu pick list not found");
         }
         List<Method> virtual = new ArrayList<Method>();
         for (Method method : cls.getVirtualMethods()) {

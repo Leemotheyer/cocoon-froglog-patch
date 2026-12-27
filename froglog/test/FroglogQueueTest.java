@@ -41,6 +41,11 @@ public final class FroglogQueueTest {
         expect(false, Boolean.valueOf(FroglogQueue.admit(false, null, true, false, false, false)));
         expect(true, Boolean.valueOf(FroglogQueue.admit(false, null, true, false, false, true)));
         expect(true, Boolean.valueOf(FroglogQueue.admit(false, "game:4", false, false, false, false)));
+        String suggested = FroglogQueue.upsert("[]", "Drakengard 3", "ps3", 30, "2026-09-01", "x");
+        suggested = FroglogQueue.rememberSuggestion(suggested, "x", 7, false, "Drakengard 3");
+        List<FroglogQueue.Item> parsed = FroglogQueue.parse(suggested);
+        expect(Long.valueOf(7), Long.valueOf(parsed.get(0).suggestedId));
+        expect("Drakengard 3", parsed.get(0).suggestedTitle);
         System.out.println("FroglogQueueTest ok");
     }
 

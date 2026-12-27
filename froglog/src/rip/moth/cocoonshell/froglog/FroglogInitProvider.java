@@ -13,6 +13,7 @@ public final class FroglogInitProvider extends ContentProvider {
         CatalogHook.install(getContext());
         FroglogPods.install(getContext());
         FroglogSocial.warm(getContext());
+        FroglogSmartFolder.refreshSoon(getContext());
         FroglogPresence.start(getContext());
         FroglogWidgetTheme.watch(getContext());
         return true;

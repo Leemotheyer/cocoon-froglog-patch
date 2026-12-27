@@ -237,6 +237,10 @@ public final class FroglogStore {
             if (!item.error.isEmpty()) {
                 json = FroglogQueue.rememberError(json, item.sync, item.error);
             }
+            if (item.suggestedId > 0) {
+                json = FroglogQueue.rememberSuggestion(json, item.sync, item.suggestedId,
+                        item.suggestedLive, item.suggestedTitle);
+            }
         }
         return json;
     }
@@ -270,6 +274,17 @@ public final class FroglogStore {
             return java.util.Collections.emptyList();
         }
         return FroglogGames.unpack(prefs(context).getString("library_cache", ""));
+    }
+
+    public static void rememberWishlist(Context context, String json) {
+        if (context == null || json == null) {
+            return;
+        }
+        prefs(context).edit().putString("wishlist_cache", json).commit();
+    }
+
+    public static String cachedWishlist(Context context) {
+        return context == null ? "[]" : prefs(context).getString("wishlist_cache", "[]");
     }
 
     /** "game:12", "live:4", or null for a Cocoon title that is unmapped or declined. */
@@ -383,6 +398,14 @@ public final class FroglogStore {
         SharedPreferences store = prefs(context);
         String next = FroglogQueue.rememberError(store.getString(PENDING, "[]"), sync, error);
         store.edit().putString(PENDING, next).commit();
+    }
+
+    public static synchronized void pendingSuggestion(Context context, String sync, long id, boolean live,
+            String title) {
+        SharedPreferences store = prefs(context);
+        String next = FroglogQueue.rememberSuggestion(store.getString(PENDING, "[]"), sync, id, live, title);
+        store.edit().putString(PENDING, next).commit();
+        FroglogRecentWidget.refresh(context);
     }
 
     public static synchronized void removePending(Context context, String sync) {

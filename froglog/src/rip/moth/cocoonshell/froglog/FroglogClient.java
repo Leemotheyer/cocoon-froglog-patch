@@ -69,6 +69,34 @@ public final class FroglogClient {
         }
     }
 
+    public static final class WishlistResult {
+        public final List<FroglogWishlist.Item> items;
+        public final String raw;
+        public final String error;
+        public final boolean fromCache;
+
+        public WishlistResult(List<FroglogWishlist.Item> items, String raw, String error, boolean fromCache) {
+            this.items = items == null ? Collections.<FroglogWishlist.Item>emptyList() : items;
+            this.raw = raw == null ? "[]" : raw;
+            this.error = error;
+            this.fromCache = fromCache;
+        }
+    }
+
+    public static final class MovedGame {
+        public final long id;
+        public final boolean live;
+        public final String title;
+        public final String error;
+
+        MovedGame(long id, boolean live, String title, String error) {
+            this.id = id;
+            this.live = live;
+            this.title = title == null ? "" : title;
+            this.error = error;
+        }
+    }
+
     public static final class Hit {
         public final String title;
         public final String platform;
@@ -456,6 +484,88 @@ public final class FroglogClient {
             // Treated as not listed.
         }
         return out;
+    }
+
+    /** Up Next from GET /wishlist, falling back to the last saved copy. */
+    public static WishlistResult wishlist(String token) {
+        try {
+            HttpResult result = request("GET", BASE + "/wishlist", token, null);
+            if (result.code == 401) {
+                return new WishlistResult(Collections.<FroglogWishlist.Item>emptyList(), "[]",
+                        "Sign in to Froglog again", false);
+            }
+            if (result.code < 200 || result.code >= 300) {
+                return new WishlistResult(Collections.<FroglogWishlist.Item>emptyList(), "[]",
+                        errorMessage(result.body, "Could not load Up Next (" + result.code + ")"), false);
+            }
+            String raw = result.body == null || result.body.trim().isEmpty() ? "[]" : result.body;
+            return new WishlistResult(FroglogWishlist.parse(raw), raw, null, false);
+        } catch (Exception e) {
+            return new WishlistResult(Collections.<FroglogWishlist.Item>emptyList(), "[]",
+                    "Could not reach Froglog", false);
+        }
+    }
+
+    /** Moves one Up Next item into Games. Returns the new (or attached) game row. */
+    public static MovedGame moveWishlistToGames(String token, long wishlistId) {
+        try {
+            JSONObject body = new JSONObject();
+            HttpResult result = request("POST", BASE + "/wishlist/" + wishlistId + "/move-to-games", token, body.toString());
+            if (result.code < 200 || result.code >= 300) {
+                return new MovedGame(0L, false, "", errorMessage(result.body,
+                        "Could not move it to Games (" + result.code + ")"));
+            }
+            JSONObject json = new JSONObject(result.body == null || result.body.isEmpty() ? "{}" : result.body);
+            JSONObject game = json.optJSONObject("game");
+            if (game == null) {
+                game = json;
+            }
+            return new MovedGame(game.optLong("id", 0L), game.optBoolean("live_service", false),
+                    game.optString("title", ""), null);
+        } catch (Exception e) {
+            return new MovedGame(0L, false, "", e.getMessage() == null ? "Could not reach Froglog" : e.getMessage());
+        }
+    }
+
+    /** Removes one Up Next item. */
+    public static String deleteWishlist(String token, long wishlistId) {
+        try {
+            HttpResult result = request("DELETE", BASE + "/wishlist/" + wishlistId, token, null);
+            if (result.code < 200 || result.code >= 300) {
+                return errorMessage(result.body, "Could not remove it from Up Next (" + result.code + ")");
+            }
+            return null;
+        } catch (Exception e) {
+            return e.getMessage() == null ? "Could not reach Froglog" : e.getMessage();
+        }
+    }
+
+    /** Raw GET for the smart-folder cache and list picker. */
+    public static String getRaw(String token, String path) throws Exception {
+        HttpResult result = request("GET", BASE + path, token, null);
+        if (result.code < 200 || result.code >= 300) {
+            throw call(result, "Froglog request failed (" + result.code + ")");
+        }
+        return result.body == null ? "" : result.body;
+    }
+
+    public static String myListsJson(String token) throws Exception {
+        return getRaw(token, "/collections/lists");
+    }
+
+    public static String publicListsJson(String token) throws Exception {
+        return getRaw(token, "/collections/lists/public");
+    }
+
+    public static String listDetailJson(String token, long listId, String owner, String self) throws Exception {
+        String path;
+        if (owner != null && !owner.trim().isEmpty() && (self == null || !owner.equalsIgnoreCase(self))) {
+            String encoded = URLEncoder.encode(owner.trim(), "UTF-8").replace("+", "%20");
+            path = "/users/" + encoded + "/lists/" + listId;
+        } else {
+            path = "/collections/lists/" + listId;
+        }
+        return getRaw(token, path);
     }
 
     private static JSONObject fetchCatalog(String token, String title) {

@@ -197,23 +197,16 @@ public final class FroglogPresence {
                 // fall through to a library match
             }
         }
-        FroglogClient.Recent recent = library(context);
-        if (recent == null || recent.games == null) {
-            return null;
-        }
-        FroglogGame game = FroglogMatch.best(recent.games, playing.title, playing.platformId);
-        if (game == null) {
-            synchronized (LOCK) {
-                if (!key.equals(unmatched)) {
-                    unmatched = key;
-                    Log.i(TAG, "Cocoon is playing " + playing.title + " (" + playing.platformId
-                            + ") but it is not in the Froglog library yet");
-                }
+        // Never guess a library game from the title here: a wrong guess would both link the
+        // Cocoon game permanently and show the wrong game on Froglog's now-playing card.
+        synchronized (LOCK) {
+            if (!key.equals(unmatched)) {
+                unmatched = key;
+                Log.i(TAG, "Cocoon is playing " + playing.title + " (" + playing.platformId
+                        + ") but it is not mapped to a Froglog game");
             }
-            return null;
         }
-        FroglogStore.link(context, playing.title, playing.platformId, game.id, game.live);
-        return new Target(game.id, game.live, game.title);
+        return null;
     }
 
     private static FroglogClient.Recent library(Context context) {

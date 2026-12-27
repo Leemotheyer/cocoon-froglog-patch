@@ -15,14 +15,15 @@ The current release is [v3.11-1-froglog21-dev](https://github.com/Leemotheyer/co
 
 ## Features
 
-- **Froglog pod** — library, game details and editing, following, new games, mappings, and Picnic screenshot uploads.
+- **Froglog pod** — library, game details and editing, following, new games, **Up Next** with move-to-Games, **smart folders**, mappings, and Picnic screenshot uploads.
 - **Froglog widget** — recent, playing, finished, and live games, with a waiting-to-upload count.
 - **Froglog stats widget** — month hours, daily bars, streak, year, finished count, and top game.
 - **Friends tab** — online Froglog follows beside Steam and Android, with a count in the friends pill.
 - **Game context menu** — **Log to Froglog…** opens that game's mapping.
 - **Picnic** — **Upload to Froglog** on a screenshot's info screen.
-- **Session logging** — finished Cocoon sessions post to the matched Froglog game, online or offline.
-- **Presence** — Cocoon's running game appears on Froglog's now-playing card.
+- **Session logging** — finished Cocoon sessions post to the mapped Froglog game, online or offline. Unmapped sessions are queued with a **suggested match** only when the title matches confidently; nothing is linked automatically.
+- **Smart folders** — a **Froglog** smart folder type in Cocoon with **Up Next**, **In progress**, **Completed**, **Dropped**, and **Froglog list** modes. Membership uses stored mappings first and a strict title match second, with cached library/list data for offline browsing.
+- **Presence** — Cocoon's mapped running game appears on Froglog's now-playing card.
 - **Theme and controller** — follows Cocoon's light, dark, OLED, accent, and custom themes; B goes back, A activates.
 
 Sign-in stores the JWT and username only. The password is not saved.
@@ -43,4 +44,5 @@ Needs JDK 17, apktool 2.11.x, smali/dexlib2 2.5.2, and Android build-tools 35.
 - `versionCode` 22, `versionName` `3.11-1-froglog21-dev`.
 - Signed with `froglog/debug.keystore` (store password `froglog`, alias `froglog`).
 - Cocoon only records play sessions with Usage Access.
+- Automatic matching never writes a mapping. If an older build linked the wrong Froglog game, remove it in **Froglog > Game mappings**.
 - Glass uses `RuntimeShader` on Android 13+; older devices fall back to solid surfaces.

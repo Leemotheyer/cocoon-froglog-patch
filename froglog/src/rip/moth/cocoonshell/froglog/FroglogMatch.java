@@ -19,6 +19,10 @@ public final class FroglogMatch {
 
     private FroglogMatch() {}
 
+    /**
+     * Only a confident title match is returned. The match is a suggestion, never a stored
+     * link: callers must ask the user before logging to it.
+     */
     public static FroglogGame best(List<FroglogGame> library, String title, String platform) {
         FroglogGame best = null;
         int bestScore = 0;
@@ -37,6 +41,36 @@ public final class FroglogMatch {
         return bestScore >= 80 ? best : null;
     }
 
+    /** All confident matches, best first. Useful when the library has replays of the same title. */
+    public static List<FroglogGame> suggestions(List<FroglogGame> library, String title, String platform) {
+        java.util.ArrayList<FroglogGame> out = new java.util.ArrayList<FroglogGame>();
+        String wanted = normalizeTitle(title);
+        String wantedPlatform = normalize(platform);
+        if (wanted.isEmpty() || library == null) {
+            return out;
+        }
+        for (FroglogGame game : library) {
+            if (score(wanted, wantedPlatform, game) >= 80) {
+                out.add(game);
+            }
+        }
+        java.util.Collections.sort(out, new java.util.Comparator<FroglogGame>() {
+            @Override
+            public int compare(FroglogGame a, FroglogGame b) {
+                int sa = score(wanted, wantedPlatform, a);
+                int sb = score(wanted, wantedPlatform, b);
+                if (sa != sb) {
+                    return Integer.compare(sb, sa);
+                }
+                if (prefer(a, b)) {
+                    return -1;
+                }
+                return prefer(b, a) ? 1 : 0;
+            }
+        });
+        return out;
+    }
+
     public static String linkKey(String title, String platform) {
         return normalize(title) + "|" + normalize(platform);
     }
@@ -53,11 +87,13 @@ public final class FroglogMatch {
         if (title.isEmpty()) {
             return 0;
         }
+        // Deliberately strict: substring matching made "Drakengard 3" match "Drakengard",
+        // and sequels with different numbers must never be treated as the same game.
         int score = 0;
         if (title.equals(wantedTitle)) {
             score = 100;
-        } else if (title.contains(wantedTitle) || wantedTitle.contains(title)) {
-            score = 80;
+        } else if (withoutLeadingThe(title).equals(withoutLeadingThe(wantedTitle))) {
+            score = 95;
         } else {
             return 0;
         }
@@ -66,6 +102,10 @@ public final class FroglogMatch {
             score += 10;
         }
         return score;
+    }
+
+    private static String withoutLeadingThe(String value) {
+        return value.startsWith("the ") ? value.substring(4) : value;
     }
 
     /**

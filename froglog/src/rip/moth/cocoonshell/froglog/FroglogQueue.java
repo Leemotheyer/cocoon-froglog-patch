@@ -23,14 +23,26 @@ public final class FroglogQueue {
         public final String date;
         public final String sync;
         public final String error;
+        /** A confident Froglog match to offer the user, never auto-linked. 0 when none. */
+        public final long suggestedId;
+        public final boolean suggestedLive;
+        public final String suggestedTitle;
 
         public Item(String title, String platform, int minutes, String date, String sync, String error) {
+            this(title, platform, minutes, date, sync, error, 0L, false, "");
+        }
+
+        public Item(String title, String platform, int minutes, String date, String sync, String error,
+                long suggestedId, boolean suggestedLive, String suggestedTitle) {
             this.title = title == null ? "" : title;
             this.platform = platform == null ? "" : platform;
             this.minutes = minutes;
             this.date = date == null ? "" : date;
             this.sync = sync == null ? "" : sync;
             this.error = error == null ? "" : error;
+            this.suggestedId = suggestedId;
+            this.suggestedLive = suggestedLive;
+            this.suggestedTitle = suggestedTitle == null ? "" : suggestedTitle;
         }
     }
 
@@ -56,7 +68,10 @@ public final class FroglogQueue {
                         obj.optInt("minutes", 0),
                         obj.optString("date", ""),
                         sync,
-                        obj.optString("error", "")));
+                        obj.optString("error", ""),
+                        obj.optLong("suggested_id", 0L),
+                        obj.optBoolean("suggested_live", false),
+                        obj.optString("suggested_title", "")));
             }
         } catch (Exception ignored) {
             return new ArrayList<Item>();
@@ -70,14 +85,22 @@ public final class FroglogQueue {
         }
         ArrayList<Item> items = new ArrayList<Item>(parse(json));
         String keptError = "";
+        long keptSuggestionId = 0L;
+        boolean keptSuggestionLive = false;
+        String keptSuggestionTitle = "";
         for (int i = 0; i < items.size(); i++) {
             if (sync.equals(items.get(i).sync)) {
-                keptError = items.get(i).error;
+                FroglogQueue.Item old = items.get(i);
+                keptError = old.error;
+                keptSuggestionId = old.suggestedId;
+                keptSuggestionLive = old.suggestedLive;
+                keptSuggestionTitle = old.suggestedTitle;
                 items.remove(i);
                 break;
             }
         }
-        items.add(0, new Item(title, platform, minutes, date, sync, keptError));
+        items.add(0, new Item(title, platform, minutes, date, sync, keptError,
+                keptSuggestionId, keptSuggestionLive, keptSuggestionTitle));
         while (items.size() > MAX) {
             items.remove(items.size() - 1);
         }
@@ -90,7 +113,20 @@ public final class FroglogQueue {
         for (int i = 0; i < items.size(); i++) {
             Item item = items.get(i);
             if (sync != null && sync.equals(item.sync)) {
-                items.set(i, new Item(item.title, item.platform, item.minutes, item.date, item.sync, message));
+                items.set(i, new Item(item.title, item.platform, item.minutes, item.date, item.sync, message,
+                        item.suggestedId, item.suggestedLive, item.suggestedTitle));
+            }
+        }
+        return write(items);
+    }
+
+    public static String rememberSuggestion(String json, String sync, long id, boolean live, String title) {
+        ArrayList<Item> items = new ArrayList<Item>(parse(json));
+        for (int i = 0; i < items.size(); i++) {
+            Item item = items.get(i);
+            if (sync != null && sync.equals(item.sync)) {
+                items.set(i, new Item(item.title, item.platform, item.minutes, item.date, item.sync, item.error,
+                        id, live, title));
             }
         }
         return write(items);
@@ -172,6 +208,11 @@ public final class FroglogQueue {
                 obj.put("date", item.date);
                 obj.put("sync", item.sync);
                 obj.put("error", item.error);
+                if (item.suggestedId > 0) {
+                    obj.put("suggested_id", item.suggestedId);
+                    obj.put("suggested_live", item.suggestedLive);
+                    obj.put("suggested_title", item.suggestedTitle);
+                }
                 array.put(obj);
             } catch (Exception ignored) {
                 // A single bad row is dropped rather than failing the whole queue.

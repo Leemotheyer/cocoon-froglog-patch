@@ -183,7 +183,7 @@ public class FroglogMapActivity extends FroglogActivity {
     }
 
     private void offerMatch(final FroglogGame found, final String title, final String platform, boolean offline) {
-        String line = "Closest match is " + found.title
+        String line = "Suggested match: " + found.title
                 + (found.platform == null || found.platform.isEmpty() ? "" : " · " + found.platform)
                 + (found.status == null || found.status.isEmpty() ? "" : " · " + found.status);
         if ("Completed".equals(found.status) || "DNF".equals(found.status)) {
